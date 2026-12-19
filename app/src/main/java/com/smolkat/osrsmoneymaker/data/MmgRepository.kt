@@ -13,16 +13,13 @@ import org.json.JSONArray
 import org.json.JSONObject
 import java.io.BufferedReader
 import java.io.InputStreamReader
-import java.util.zip.GZIPInputStream
 
 object MmgRepository {
-    private const val ASSET_NAME = "mmg_data.json.gz"
+    private const val ASSET_NAME = "mmg_data.json"
 
     fun loadFromAssets(context: Context): List<MoneyMethod> {
         val jsonText = context.assets.open(ASSET_NAME).use { raw ->
-            GZIPInputStream(raw).use { gz ->
-                BufferedReader(InputStreamReader(gz, Charsets.UTF_8)).readText()
-            }
+            BufferedReader(InputStreamReader(raw, Charsets.UTF_8)).readText()
         }
         val root = JSONObject(jsonText)
         val arr = root.optJSONArray("methods") ?: return emptyList()

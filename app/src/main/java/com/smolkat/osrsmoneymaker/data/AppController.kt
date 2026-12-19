@@ -76,8 +76,13 @@ class AppController(context: Context) {
 
     fun initialize() {
         executor.execute {
-            val loadedMethods = runCatching { MmgRepository.loadFromAssets(appContext) }
-                .getOrDefault(emptyList())
+            var loadError = ""
+            val loadedMethods = try {
+                MmgRepository.loadFromAssets(appContext)
+            } catch (e: Exception) {
+                loadError = "Failed to load guides: ${e.message ?: e.javaClass.simpleName}"
+                emptyList()
+            }
             val cachedLatest = store.loadCachedLatest()
             val cached1h = store.loadCachedAvg1h()
             val cachedTime = store.loadPriceCacheUpdatedAt()
@@ -88,6 +93,9 @@ class AppController(context: Context) {
                 avg1hPrices = cached1h
                 pricesUpdatedAt = cachedTime
                 isLoadingData = false
+                if (loadError.isNotEmpty()) {
+                    lastErrorMessage = loadError
+                }
                 recompute(notify = true)
                 // Always kick off a fresh live price pull if cache is older than 2 minutes or missing
                 if (cachedLatest.isEmpty() || System.currentTimeMillis() - cachedTime > 120_000L) {

@@ -4,7 +4,7 @@ A fast, lightweight, dependency-free native Kotlin Android app mirroring the ent
 
 ## Features
 
-- **All 659 Scraped Wiki Guides (Offline-Ready)**: Hourly, recurring, F2P/P2P, risky, untradeable, and archived guides bundled as a compact ~293 KB gzipped asset (`app/src/main/assets/mmg_data.json.gz`), with 94%+ of tradeable item flows mapped directly to live GE item IDs.
+- **All 659 Scraped Wiki Guides (Offline-Ready)**: Hourly, recurring, F2P/P2P, risky, untradeable, and archived guides bundled directly in `app/src/main/assets/mmg_data.json` (compressed inside the APK to keep the full release APK ~400 KB), with 94%+ of tradeable item flows mapped directly to live GE item IDs.
 - **100% Dynamic Live Profits**: Pulls real-time prices from `prices.runescape.wiki/api/v1/osrs/latest` and `/1h`. Switch instantly between:
   - **Instant** (buy at high, sell at low — realistic right now)
   - **Midpoint** (average of instant high/low)
@@ -26,7 +26,7 @@ Pure Kotlin + Android SDK (`minSdk 26`, `targetSdk 35`, `android.useAndroidX=fal
 
 ```text
 app/src/main/
-├── assets/mmg_data.json.gz       # 659 normalized OSRS Wiki MMG guides
+├── assets/mmg_data.json          # 659 normalized OSRS Wiki MMG guides (ZIP-deflated in APK)
 ├── java/com/smolkat/osrsmoneymaker/
 │   ├── core/                     # Pure Kotlin models, GE tax, profit engine, smart filter & formatter
 │   ├── data/                     # Gzip asset repo, live GE price client, Hiscores client, store & controller
