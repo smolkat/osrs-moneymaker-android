@@ -49,9 +49,9 @@ gh run download <RUN_ID> -R smolkat/osrs-moneymaker-android -n OSRSMoneyMaker-re
 
 Tagging a version (e.g., `git tag v1.0.0 && git push --tags`) triggers `.github/workflows/release.yml` to publish a GitHub Release with signed/debug-fallback APKs and SHA-256 checksums.
 
-### Optional Release Signing Secrets
+### Persistent Release Signing Secrets
 
-Configure `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`, and `KEY_PASSWORD` in repository secrets for custom release signing.
+Configure `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, and `RELEASE_KEY_PASSWORD` in repository secrets so every CI build uses the same signing certificate (required for in-place Android updates without package-conflict errors).
 
 ## Attribution
 
