@@ -272,8 +272,8 @@ object ProfitCalculator {
             profitDeltaVsWiki = profitDelta,
             liveCoverage = liveCoverage,
             unlockStatus = unlockStatus,
-            missingRequired = missingReq,
-            missingRecommended = missingRec,
+            missingRequired = missingReq.sortedByDescending { it.deficit },
+            missingRecommended = missingRec.sortedByDescending { it.deficit },
             smartScore = smartScore,
             inputLines = inputLines.sortedByDescending { it.totalValuePerHour },
             outputLines = outputLines.sortedByDescending { it.totalValuePerHour }

@@ -14,6 +14,7 @@ import com.smolkat.osrsmoneymaker.core.MoneyMethod
 import com.smolkat.osrsmoneymaker.core.PlayerProfile
 import com.smolkat.osrsmoneymaker.core.PriceMode
 import com.smolkat.osrsmoneymaker.core.ProfitCalculator
+import com.smolkat.osrsmoneymaker.core.RequirementClassifier
 import com.smolkat.osrsmoneymaker.core.Skill
 import com.smolkat.osrsmoneymaker.core.SkillReq
 import com.smolkat.osrsmoneymaker.core.SortMode
@@ -249,5 +250,20 @@ class CoreLogicTest {
         val maxed = PlayerProfile(levels = Skill.entries.associateWith { 99 })
         assertEquals(24 * 99, maxed.totalLevel)
         assertEquals(126, maxed.combatLevel)
+    }
+
+    @Test
+    fun requirementClassifierSeparatesRequiredAndOptionalQuests() {
+        val quests = listOf(
+            "Bone Voyage",
+            "Lost City (required)",
+            "Started Fairytale II - Cure a Queen for fairy rings recommended",
+            "Dream Mentor (optional)",
+            "Partial completion of Making Friends with My Arm (optional)"
+        )
+        assertEquals(2, RequirementClassifier.countRequiredQuests(quests))
+        assertEquals(false, RequirementClassifier.classifyQuest("Bone Voyage").isOptional)
+        assertEquals(true, RequirementClassifier.classifyQuest("Dream Mentor (optional)").isOptional)
+        assertEquals(false, RequirementClassifier.classifyQuest("Started Desert Treasure II (required)").isOptional)
     }
 }

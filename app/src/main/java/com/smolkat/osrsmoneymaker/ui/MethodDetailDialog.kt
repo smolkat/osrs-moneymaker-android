@@ -20,6 +20,8 @@ import com.smolkat.osrsmoneymaker.core.ComputedMethod
 import com.smolkat.osrsmoneymaker.core.EffortLevel
 import com.smolkat.osrsmoneymaker.core.Formatters
 import com.smolkat.osrsmoneymaker.core.GuideKind
+import com.smolkat.osrsmoneymaker.core.RequirementClassifier
+import com.smolkat.osrsmoneymaker.core.SkillReq
 import com.smolkat.osrsmoneymaker.core.UnlockStatus
 import com.smolkat.osrsmoneymaker.data.AppController
 
@@ -121,7 +123,7 @@ object MethodDetailDialog {
             }
 
             // Requirements Card
-            body.addView(buildRequirementsCard(context, palette, c))
+            body.addView(buildRequirementsCard(context, controller, palette, c))
 
             // Inputs Card
             if (c.inputLines.isNotEmpty()) {
@@ -484,10 +486,12 @@ object MethodDetailDialog {
 
     private fun buildRequirementsCard(
         context: Context,
+        controller: AppController,
         palette: Palette,
         c: ComputedMethod
     ): LinearLayout {
         val m = c.method
+        val profile = controller.profile
         val box = card(context, palette)
         val statusColor = when (c.unlockStatus) {
             UnlockStatus.UNLOCKED -> palette.profit
@@ -506,60 +510,133 @@ object MethodDetailDialog {
         hdr.addView(UiTheme.chip(context, c.unlockStatus.label, UiTheme.withAlpha(statusColor, 0x24), statusColor))
         box.addView(hdr)
 
-        if (m.skills.isNotEmpty()) {
+        fun renderSkillGrid(title: String, list: List<SkillReq>, isRecSection: Boolean) {
+            if (list.isEmpty()) return
+            val hasOr = list.any { it.isOr }
+            val labelText = if (hasOr && !isRecSection) "$title (ANY 1 OF OR-GROUP)" else title
+            box.addView(
+                UiTheme.label(context, labelText, 10f, palette.textMuted, bold = true).apply {
+                    setPadding(0, UiTheme.dp(context, 10f), 0, UiTheme.dp(context, 4f))
+                }
+            )
             var row: LinearLayout? = null
-            m.skills.forEachIndexed { idx, req ->
-                if (idx % 3 == 0) {
+            list.forEachIndexed { idx, req ->
+                if (idx % 2 == 0) {
                     row = LinearLayout(context).apply {
                         orientation = LinearLayout.HORIZONTAL
                         layoutParams = LinearLayout.LayoutParams(
                             ViewGroup.LayoutParams.MATCH_PARENT,
                             ViewGroup.LayoutParams.WRAP_CONTENT
-                        ).apply { topMargin = UiTheme.dp(context, 6f) }
+                        ).apply { bottomMargin = UiTheme.dp(context, 5f) }
                     }
                     box.addView(row)
                 }
-                val isMissingReq = c.missingRequired.any { it.skill == req.skill && it.required == req.level }
-                val isMissingRec = c.missingRecommended.any { it.skill == req.skill && it.required == req.level }
+                val current = profile.levelOf(req.skill)
+                val met = current >= req.level
+                val deficit = (req.level - current).coerceAtLeast(0)
                 val fg = when {
-                    isMissingReq -> palette.loss
-                    isMissingRec -> palette.warning
-                    else -> palette.profit
+                    met -> palette.profit
+                    isRecSection -> palette.warning
+                    deficit <= 5 -> palette.warning
+                    else -> palette.loss
                 }
-                val tag = "${req.level}${if (req.recommended) " rec" else ""} ${req.skill.shortName}"
+                val prefix = if (req.isOr && !isRecSection) "OR " else ""
+                val badge = "$prefix${req.skill.shortName} $current/${req.level}${if (met) " ✓" else ""}"
                 row?.addView(
-                    UiTheme.chip(context, tag, UiTheme.withAlpha(fg, 0x20), fg, sizeSp = 11f, padH = 6f, padV = 5f),
+                    UiTheme.chip(
+                        context,
+                        badge,
+                        UiTheme.withAlpha(fg, if (isRecSection) 0x16 else 0x20),
+                        fg,
+                        borderColor = if (isRecSection) UiTheme.withAlpha(fg, 0x55) else 0,
+                        sizeSp = 11.5f,
+                        padH = 8f,
+                        padV = 6f,
+                        radiusDp = 9f
+                    ),
                     LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f).apply {
-                        if (idx % 3 < 2) rightMargin = UiTheme.dp(context, 5f)
+                        if (idx % 2 == 0) rightMargin = UiTheme.dp(context, 6f)
                     }
                 )
             }
-            val rem = m.skills.size % 3
-            if (rem != 0) {
-                repeat(3 - rem) {
-                    row?.addView(android.view.View(context), LinearLayout.LayoutParams(0, 1, 1f))
-                }
+            if (list.size % 2 != 0) {
+                row?.addView(android.view.View(context), LinearLayout.LayoutParams(0, 1, 1f))
             }
-        } else {
+        }
+
+        val reqSkills = m.skills.filter { !it.recommended }
+        val recSkills = m.skills.filter { it.recommended }
+        if (reqSkills.isEmpty() && recSkills.isEmpty()) {
             box.addView(
-                UiTheme.label(context, "No numeric skill requirements listed.", 12.5f, palette.textSecondary).apply {
+                UiTheme.label(context, "No skill level requirements.", 12.5f, palette.textSecondary).apply {
                     setPadding(0, UiTheme.dp(context, 6f), 0, 0)
                 }
             )
+        } else {
+            renderSkillGrid("REQUIRED SKILLS (YOUR / REQ)", reqSkills, isRecSection = false)
+            renderSkillGrid("RECOMMENDED SKILLS", recSkills, isRecSection = true)
+        }
+
+        // Consistent structured Quests section
+        box.addView(
+            UiTheme.label(context, "QUESTS", 10f, palette.textMuted, bold = true).apply {
+                setPadding(0, UiTheme.dp(context, 10f), 0, UiTheme.dp(context, 4f))
+            }
+        )
+        if (m.quests.isEmpty()) {
+            box.addView(
+                UiTheme.label(context, "No quests required.", 12f, palette.textSecondary)
+            )
+        } else {
+            val classified = m.quests.map { RequirementClassifier.classifyQuest(it) }
+                .sortedBy { if (it.isOptional) 1 else 0 }
+            for (pq in classified) {
+                val qRow = LinearLayout(context).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.TOP
+                    setPadding(0, UiTheme.dp(context, 3f), 0, UiTheme.dp(context, 3f))
+                }
+                val qTag = if (pq.isOptional) "REC" else "REQ"
+                val qColor = if (pq.isOptional) palette.warning else palette.p2p
+                qRow.addView(
+                    UiTheme.chip(
+                        context,
+                        qTag,
+                        UiTheme.withAlpha(qColor, 0x24),
+                        qColor,
+                        sizeSp = 9.5f,
+                        padH = 6f,
+                        padV = 2f
+                    ),
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    ).apply {
+                        rightMargin = UiTheme.dp(context, 7f)
+                        topMargin = UiTheme.dp(context, 1f)
+                    }
+                )
+                qRow.addView(
+                    UiTheme.label(context, pq.text, 12.2f, palette.textSecondary),
+                    LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                )
+                box.addView(qRow)
+            }
         }
 
         fun addTextList(label: String, items: List<String>) {
             if (items.isEmpty()) return
             box.addView(
-                UiTheme.label(context, label, 10.5f, palette.textMuted, bold = true).apply {
+                UiTheme.label(context, label, 10f, palette.textMuted, bold = true).apply {
                     setPadding(0, UiTheme.dp(context, 10f), 0, UiTheme.dp(context, 3f))
                 }
             )
             box.addView(
-                UiTheme.label(context, items.joinToString("\n") { "• $it" }, 12.5f, palette.textSecondary)
+                UiTheme.label(context, items.joinToString("\n") { "• $it" }, 12.2f, palette.textSecondary).apply {
+                    setLineSpacing(UiTheme.dp(context, 2f).toFloat(), 1.05f)
+                }
             )
         }
-        addTextList("QUESTS", m.quests)
         addTextList("RECOMMENDED ITEMS", m.items)
         addTextList("OTHER / DIARIES", m.other)
         return box

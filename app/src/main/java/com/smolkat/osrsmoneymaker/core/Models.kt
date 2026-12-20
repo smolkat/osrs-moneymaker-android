@@ -138,6 +138,33 @@ enum class UnlockStatus(val label: String) {
     LOCKED("Locked")
 }
 
+data class ParsedQuest(
+    val text: String,
+    val isOptional: Boolean
+)
+
+object RequirementClassifier {
+    private val OPTIONAL_HINTS = listOf(
+        "optional",
+        "recommended",
+        "if you choose",
+        "if using",
+        "for fairy rings",
+        "for royal seed pod",
+        "will help"
+    )
+
+    fun classifyQuest(raw: String): ParsedQuest {
+        val clean = raw.trim()
+        val low = clean.lowercase()
+        val isOpt = OPTIONAL_HINTS.any { low.contains(it) } && !low.contains("(required)")
+        return ParsedQuest(text = clean, isOptional = isOpt)
+    }
+
+    fun countRequiredQuests(quests: List<String>): Int =
+        quests.count { !classifyQuest(it).isOptional }
+}
+
 enum class ThemeMode(val label: String) {
     SYSTEM("System"),
     DARK("Dark"),

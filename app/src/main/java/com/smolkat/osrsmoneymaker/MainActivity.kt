@@ -36,6 +36,7 @@ import com.smolkat.osrsmoneymaker.core.LevelFilterMode
 import com.smolkat.osrsmoneymaker.core.MethodCategory
 import com.smolkat.osrsmoneymaker.core.MethodFilterEngine
 import com.smolkat.osrsmoneymaker.core.PriceMode
+import com.smolkat.osrsmoneymaker.core.RequirementClassifier
 import com.smolkat.osrsmoneymaker.core.Skill
 import com.smolkat.osrsmoneymaker.core.SortMode
 import com.smolkat.osrsmoneymaker.core.ThemeMode
@@ -738,7 +739,7 @@ class MainActivity : Activity() {
             val unlockText = when {
                 c.unlockStatus == UnlockStatus.LOCKED && c.missingRequired.isNotEmpty() -> {
                     val g = c.missingRequired.first()
-                    "${g.required} ${g.skill.shortName}"
+                    "${g.skill.shortName} ${g.current}/${g.required}"
                 }
                 c.unlockStatus == UnlockStatus.ALMOST_THERE && c.missingRequired.isNotEmpty() -> {
                     val g = c.missingRequired.first()
@@ -747,6 +748,12 @@ class MainActivity : Activity() {
                 else -> c.unlockStatus.label
             }
             addBadge(unlockText, UiTheme.withAlpha(unlockColor, 0x20), unlockColor)
+
+            val reqQuestCount = RequirementClassifier.countRequiredQuests(m.quests)
+            if (reqQuestCount > 0) {
+                val qLabel = if (reqQuestCount == 1) "QUEST" else "$reqQuestCount Q"
+                addBadge(qLabel, palette.warningSoft, palette.warning)
+            }
 
             val insight = MethodFilterEngine.buildInsightBadge(c)
             if (insight.isNotEmpty() && !insight.contains("away") && insight != "Obsolete guide") {
@@ -1138,6 +1145,49 @@ class MainActivity : Activity() {
             }
             top.addView(actionBtn)
             card.addView(top)
+
+            // Consistent requirement badges row on Recurring cards
+            val reqBadges = LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                ).apply { topMargin = UiTheme.dp(this@MainActivity, 7f) }
+            }
+            fun addRecBadge(txt: String, bg: Int, fg: Int) {
+                reqBadges.addView(
+                    UiTheme.chip(this, txt, bg, fg, sizeSp = 10f, padH = 7f, padV = 3f),
+                    LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT
+                    ).apply { rightMargin = UiTheme.dp(this@MainActivity, 5f) }
+                )
+            }
+            val rUnlockColor = when (c.unlockStatus) {
+                UnlockStatus.UNLOCKED -> palette.profit
+                UnlockStatus.REC_MISSING -> palette.f2p
+                UnlockStatus.ALMOST_THERE -> palette.warning
+                UnlockStatus.LOCKED -> palette.loss
+            }
+            val rUnlockText = when {
+                c.unlockStatus == UnlockStatus.LOCKED && c.missingRequired.isNotEmpty() -> {
+                    val g = c.missingRequired.first()
+                    "${g.skill.shortName} ${g.current}/${g.required}"
+                }
+                c.unlockStatus == UnlockStatus.ALMOST_THERE && c.missingRequired.isNotEmpty() -> {
+                    val g = c.missingRequired.first()
+                    "+${g.deficit} ${g.skill.shortName}"
+                }
+                else -> c.unlockStatus.label
+            }
+            addRecBadge(if (m.members) "P2P" else "F2P", if (m.members) palette.p2pSoft else palette.f2pSoft, if (m.members) palette.p2p else palette.f2p)
+            addRecBadge(rUnlockText, UiTheme.withAlpha(rUnlockColor, 0x20), rUnlockColor)
+            val rQuestCnt = RequirementClassifier.countRequiredQuests(m.quests)
+            if (rQuestCnt > 0) {
+                addRecBadge(if (rQuestCnt == 1) "QUEST" else "$rQuestCnt Q", palette.warningSoft, palette.warning)
+            }
+            card.addView(reqBadges)
 
             if (cdMillis > 0L) {
                 val frac = if (isReady) 1f else (1f - remaining.toFloat() / cdMillis.toFloat()).coerceIn(0f, 1f)
