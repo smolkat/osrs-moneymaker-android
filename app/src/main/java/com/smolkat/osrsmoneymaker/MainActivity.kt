@@ -15,6 +15,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowInsetsController
+import android.view.WindowManager
 import android.widget.BaseAdapter
 import android.widget.EditText
 import android.widget.FrameLayout
@@ -106,6 +107,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_ALWAYS_HIDDEN)
         controller = AppController(this)
         palette = UiTheme.resolve(this, controller.settings.themeMode, controller.settings.accent)
         lastThemeSignature = "${controller.settings.themeMode}|${controller.settings.accent}"
@@ -119,7 +121,11 @@ class MainActivity : Activity() {
         recurringTab = RecurringTabView(this, controller) { renderActiveTab() }
         marketTab = MarketTabView(this, controller) { renderActiveTab() }
 
-        rootFrame = FrameLayout(this).apply { setBackgroundColor(palette.bg) }
+        rootFrame = FrameLayout(this).apply {
+            setBackgroundColor(palette.bg)
+            isFocusable = true
+            isFocusableInTouchMode = true
+        }
         val mainColumn = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             layoutParams = FrameLayout.LayoutParams(
@@ -307,6 +313,11 @@ class MainActivity : Activity() {
             val tv = UiTheme.label(
                 this, tab.label, 10f, iconTint, bold = selected, maxLines = 1
             ).apply {
+                gravity = Gravity.CENTER
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+                )
                 setPadding(0, UiTheme.dp(this@MainActivity, 3f), 0, 0)
             }
             col.addView(iv)

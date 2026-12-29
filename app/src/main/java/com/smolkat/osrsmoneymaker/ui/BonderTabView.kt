@@ -479,19 +479,23 @@ class BonderTabView(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val iconRes = when (ev.def.kind) {
-            RoutineKind.HOURLY -> R.drawable.ic_leaf
-            RoutineKind.DAILY -> R.drawable.ic_recurring
-            RoutineKind.MULTI_DAY -> R.drawable.ic_cat_processing
-            RoutineKind.F2P_SESSION -> R.drawable.ic_coin
-            RoutineKind.HOURLY_MMG -> R.drawable.ic_cat_misc
+        val iconRes = when {
+            ev.def.birdHouseTier -> R.drawable.ic_cat_collecting
+            ev.def.kind == RoutineKind.HOURLY -> R.drawable.ic_leaf
+            ev.def.kind == RoutineKind.DAILY -> R.drawable.ic_recurring
+            ev.def.kind == RoutineKind.MULTI_DAY -> R.drawable.ic_cat_processing
+            ev.def.kind == RoutineKind.F2P_SESSION -> R.drawable.ic_coin
+            ev.def.kind == RoutineKind.HOURLY_MMG -> R.drawable.ic_cat_misc
+            else -> R.drawable.ic_coin
         }
-        val iconColor = when (ev.def.kind) {
-            RoutineKind.HOURLY -> p.profit
-            RoutineKind.DAILY -> p.f2p
-            RoutineKind.MULTI_DAY -> p.p2p
-            RoutineKind.F2P_SESSION -> p.warning
-            RoutineKind.HOURLY_MMG -> p.accent
+        val iconColor = when {
+            ev.def.birdHouseTier -> p.warning
+            ev.def.kind == RoutineKind.HOURLY -> p.profit
+            ev.def.kind == RoutineKind.DAILY -> p.f2p
+            ev.def.kind == RoutineKind.MULTI_DAY -> p.p2p
+            ev.def.kind == RoutineKind.F2P_SESSION -> p.warning
+            ev.def.kind == RoutineKind.HOURLY_MMG -> p.accent
+            else -> p.accent
         }
         top.addView(UiTheme.iconBadge(context, iconRes, iconColor, UiTheme.withAlpha(iconColor, 0x22), 34f, 18f, 10f))
         top.addView(UiTheme.hSpace(context, 10f))

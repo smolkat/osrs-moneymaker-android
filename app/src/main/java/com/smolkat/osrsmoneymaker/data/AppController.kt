@@ -38,6 +38,7 @@ import com.smolkat.osrsmoneymaker.core.ProfitCalculator
 import com.smolkat.osrsmoneymaker.core.RoutineEval
 import com.smolkat.osrsmoneymaker.core.Skill
 import com.smolkat.osrsmoneymaker.core.UnlockHint
+import com.smolkat.osrsmoneymaker.flipper.FlipEngine
 import com.smolkat.osrsmoneymaker.receiver.RoutineReminderReceiver
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.Executors
@@ -95,6 +96,32 @@ class AppController(context: Context) {
     var ledger: List<LedgerEntry> = store.loadLedger()
         private set
 
+    val flipEngine: FlipEngine by lazy {
+        FlipEngine(
+            context = appContext,
+            onScheduleLimitAlarm = { itemId, itemName, resetAtMs ->
+                scheduleQuietAlarm(
+                    notifId = 2000 + (itemId and 0x07FF),
+                    targetWallMs = resetAtMs,
+                    title = "4h Buy Limit Reset",
+                    text = "$itemName is ready to flip again on the GE."
+                )
+            },
+            onCancelLimitAlarm = { itemId ->
+                cancelAlarm(2000 + (itemId and 0x07FF))
+            },
+            onFlipCompletedProfit = { label, netProfitGp ->
+                logManualProfit(label, netProfitGp, 0.5, isPassive = true)
+            },
+            onStatusToast = { msg ->
+                lastStatusMessage = msg
+                notifyListeners()
+            }
+        )
+    }
+
+    private val flipListener: () -> Unit = { notifyListeners() }
+
     var computedAll: List<ComputedMethod> = emptyList()
         private set
     var filteredList: List<ComputedMethod> = emptyList()
@@ -140,6 +167,8 @@ class AppController(context: Context) {
                 if (cachedLatest.isEmpty() || System.currentTimeMillis() - cachedTime > 120_000L) {
                     refreshLivePrices()
                 }
+                flipEngine.addListener(flipListener)
+                flipEngine.syncIfStale(180_000L)
             }
         }
     }
@@ -748,6 +777,8 @@ class AppController(context: Context) {
     }
 
     fun shutdown() {
+        flipEngine.removeListener(flipListener)
+        flipEngine.shutdown()
         executor.shutdownNow()
     }
 }

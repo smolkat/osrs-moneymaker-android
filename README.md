@@ -22,9 +22,10 @@ A fast, lightweight, dependency-free native Kotlin Android app combining the ent
 - **Deduplicated Wiki Recurring Guides**: All additional non-duplicate recurring guides from `mmg_data.json` with live cooldown bars and quiet-hours-safe completion reminders.
 - **Closest Bond Upgrades**: Shows skill levels closest to unlocking higher GP/run routines.
 
-### 4. Market — Live Bond Advisor & Passive Flips
-- **Old School Bond (`13190`, 0% Tax) Chart**: Custom `Canvas` 6h price history with fair-value band (30th–70th percentile), red MAD anomaly dots, RSI-14, Modified Z-Score, OLS trend slope %, timing verdict, and live **Bond Buy Alert** (banner + quiet-hours-safe notification).
-- **Passive Bond Flips Scanner**: 40 high-liquidity staples with F2P/category filter chips, search, capital selector (`1M / 5M / 10M / 25M / Custom`), `Safe Only` toggle, spike/dump/sell-flow safety scoring, exact 2% GE tax, `Log Flip`, and live **4h Buy Limit** timers.
+### 4. Market — Full 500+ GE Flipper, 8-Slot Tracker & Live Bond Advisor
+- **Flips (500+ Items + Add Any Wiki Item)**: Merged **GE Flipper** engine with 500 curated high-volume items plus live Wiki `/mapping` search to add any tradeable OSRS item. Features multi-timeframe **Technical Analysis** (7d/30d/90d `PriceHistoryChart`, MAD Z-Score spike traps, RSI-14, Bollinger `%B`, trend slope, trade verdict), `Safe TA` / `Fits Slot` / `Fits Stack` / `Fast` / `Hide Limit` filters, 9 sort options, 3-tier flip simulator (`Fast`, `Your Offer`, `Patient`), `CostBreakdownBar`, `VolumeFlowBar`, and quiet-hours-safe **4h Buy Limit** timers.
+- **GE Slots (8-Slot Tracker)**: Track `Buying → Selling → Ready` offers with `CapitalAllocBar`, live market delta vs your offer price, `ProfitBarChart` ledger, and one-tap **Complete** that credits net profit straight into your **Bond Vault & Activity Ledger**.
+- **Old School Bond (`13190`, 0% Tax) Advisor**: Custom `Canvas` 6h price history with fair-value band (30th–70th percentile), red MAD anomaly dots, RSI-14, Modified Z-Score, OLS trend slope %, timing verdict, live **Bond Buy Alert**, and curated passive bond flips.
 
 ### 5. Profile & Setup
 - **OSRS Hiscores Import**: One-tap lookup for all 24 skills (including Sailing), presets (`Fresh`, `Mid 50s`, `Late 75s`, `Max 99s`), interactive skill sliders, membership toggle, and comfort effort.
@@ -41,6 +42,7 @@ app/src/main/
 ├── java/com/smolkat/osrsmoneymaker/
 │   ├── core/                     # Pure Kotlin math, tax-exempt catalog, ProfitCalculator, BondPlanner, MarketAnalyzer
 │   ├── data/                     # Asset repo, /latest+/1h+/6h+/24h+timeseries client, Hiscores, store & controller
+│   ├── flipper/                  # 500+ GE Flipper engine, TechnicalAnalysis, FlipWikiClient, FlipStore & charts
 │   ├── receiver/                 # RoutineReminderReceiver (quiet-hours-safe alerts)
 │   ├── ui/                       # Theme, Canvas rings/bars/charts, Bonder/Recurring/Market tabs, dialogs
 │   └── MainActivity.kt           # 5-tab shell (Explore, Bonder, Recurring, Market, Profile)

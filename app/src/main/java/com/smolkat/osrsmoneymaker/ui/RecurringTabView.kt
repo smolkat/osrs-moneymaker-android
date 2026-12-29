@@ -250,16 +250,18 @@ class RecurringTabView(
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
         }
-        val iconRes = when (ev.def.kind) {
-            RoutineKind.HOURLY -> R.drawable.ic_leaf
-            RoutineKind.DAILY -> R.drawable.ic_recurring
-            RoutineKind.MULTI_DAY -> R.drawable.ic_cat_processing
+        val iconRes = when {
+            ev.def.birdHouseTier -> R.drawable.ic_cat_collecting
+            ev.def.kind == RoutineKind.HOURLY -> R.drawable.ic_leaf
+            ev.def.kind == RoutineKind.DAILY -> R.drawable.ic_recurring
+            ev.def.kind == RoutineKind.MULTI_DAY -> R.drawable.ic_cat_processing
             else -> R.drawable.ic_coin
         }
-        val iconColor = when (ev.def.kind) {
-            RoutineKind.HOURLY -> p.profit
-            RoutineKind.DAILY -> p.f2p
-            RoutineKind.MULTI_DAY -> p.p2p
+        val iconColor = when {
+            ev.def.birdHouseTier -> p.warning
+            ev.def.kind == RoutineKind.HOURLY -> p.profit
+            ev.def.kind == RoutineKind.DAILY -> p.f2p
+            ev.def.kind == RoutineKind.MULTI_DAY -> p.p2p
             else -> p.warning
         }
         top.addView(UiTheme.iconBadge(context, iconRes, iconColor, UiTheme.withAlpha(iconColor, 0x20), 34f, 18f, 10f))

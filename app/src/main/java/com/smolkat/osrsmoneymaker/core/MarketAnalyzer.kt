@@ -187,20 +187,10 @@ object MarketAnalyzer {
                 val h1 = avg1hPrices[def.id]
                 val buyPrice = when (priceMode) {
                     PriceMode.AVG_1H -> firstPos(h1?.low, q?.low, def.fallbackBuy)
-                    PriceMode.MID -> {
-                        val spreadHalf = ((q?.high ?: def.fallbackSell) - (q?.low ?: def.fallbackBuy)).coerceAtLeast(0L) / 4L
-                        val m = firstPos(q?.mid, (def.fallbackBuy + def.fallbackSell) / 2L)
-                        (m - spreadHalf).coerceAtLeast(1L)
-                    }
                     else -> firstPos(q?.low, h1?.low, q?.avg24hLow, def.fallbackBuy)
                 }
                 val sellPrice = when (priceMode) {
                     PriceMode.AVG_1H -> firstPos(h1?.high, q?.high, def.fallbackSell)
-                    PriceMode.MID -> {
-                        val spreadHalf = ((q?.high ?: def.fallbackSell) - (q?.low ?: def.fallbackBuy)).coerceAtLeast(0L) / 4L
-                        val m = firstPos(q?.mid, (def.fallbackBuy + def.fallbackSell) / 2L)
-                        (m + spreadHalf).coerceAtLeast(buyPrice)
-                    }
                     else -> firstPos(q?.high, h1?.high, q?.avg24hHigh, def.fallbackSell)
                 }
 
