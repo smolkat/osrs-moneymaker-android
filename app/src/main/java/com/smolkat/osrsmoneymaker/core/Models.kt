@@ -183,14 +183,27 @@ data class ItemPriceQuote(
     val high: Long = 0L,
     val low: Long = 0L,
     val highTime: Long = 0L,
-    val lowTime: Long = 0L
+    val lowTime: Long = 0L,
+    val avg6hHigh: Long = 0L,
+    val avg6hLow: Long = 0L,
+    val avg24hHigh: Long = 0L,
+    val avg24hLow: Long = 0L,
+    val vol1hHigh: Long = 0L,
+    val vol1hLow: Long = 0L,
+    val vol24hHigh: Long = 0L,
+    val vol24hLow: Long = 0L
 ) {
     val mid: Long
         get() = when {
-            high > 0 && low > 0 -> (high + low) / 2L
-            high > 0 -> high
-            else -> low
+            high > 0L && low > 0L -> (high + low) / 2L
+            high > 0L -> high
+            low > 0L -> low
+            avg24hHigh > 0L && avg24hLow > 0L -> (avg24hHigh + avg24hLow) / 2L
+            else -> 0L
         }
+
+    val totalVol24h: Long get() = vol24hHigh + vol24hLow
+    val totalVol1h: Long get() = vol1hHigh + vol1hLow
 }
 
 data class ItemFlow(

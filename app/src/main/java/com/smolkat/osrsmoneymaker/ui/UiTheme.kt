@@ -280,13 +280,146 @@ object UiTheme {
         }
     }
 
-    fun divider(context: Context, p: Palette): View {
+    fun divider(context: Context, p: Palette, verticalMarginDp: Float = 0f): View {
         return View(context).apply {
             layoutParams = LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT,
                 dp(context, 1f).coerceAtLeast(1)
-            )
+            ).apply {
+                if (verticalMarginDp > 0f) {
+                    val m = dp(context, verticalMarginDp)
+                    topMargin = m
+                    bottomMargin = m
+                }
+            }
             setBackgroundColor(p.stroke)
+        }
+    }
+
+    fun vSpace(context: Context, heightDp: Float): View = View(context).apply {
+        layoutParams = LinearLayout.LayoutParams(1, dp(context, heightDp))
+    }
+
+    fun hSpace(context: Context, widthDp: Float): View = View(context).apply {
+        layoutParams = LinearLayout.LayoutParams(dp(context, widthDp), 1)
+    }
+
+    fun card(
+        context: Context,
+        p: Palette,
+        radiusDp: Float = 16f,
+        padDp: Float = 14f,
+        fill: Int = p.surface,
+        borderColor: Int = p.stroke
+    ): LinearLayout {
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.VERTICAL
+            background = roundedBg(context, fill, radiusDp, borderColor, 1f)
+            val pad = dp(context, padDp)
+            setPadding(pad, pad, pad, pad)
+        }
+    }
+
+    fun iconPillButton(
+        context: Context,
+        p: Palette,
+        iconRes: Int,
+        text: String,
+        textColor: Int,
+        bgColor: Int,
+        borderColor: Int = 0,
+        sizeSp: Float = 12f,
+        padHDp: Float = 11f,
+        padVDp: Float = 7f,
+        onClick: () -> Unit
+    ): LinearLayout {
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER
+            background = rippleBg(context, bgColor, p.ripple, 999f, borderColor, if (borderColor != 0) 1f else 0f)
+            setPadding(dp(context, padHDp), dp(context, padVDp), dp(context, padHDp), dp(context, padVDp))
+            isClickable = true
+            isFocusable = true
+            setOnClickListener { onClick() }
+
+            val iv = ImageView(context).apply {
+                setImageResource(iconRes)
+                setColorFilter(textColor)
+                val sz = dp(context, 13.5f)
+                layoutParams = LinearLayout.LayoutParams(sz, sz).apply {
+                    rightMargin = dp(context, 4f)
+                }
+            }
+            addView(iv)
+            addView(label(context, text, sizeSp, textColor, bold = true, maxLines = 1))
+        }
+    }
+
+    fun sectionHeader(
+        context: Context,
+        p: Palette,
+        iconRes: Int,
+        text: String,
+        tint: Int = p.accent
+    ): LinearLayout {
+        return LinearLayout(context).apply {
+            orientation = LinearLayout.HORIZONTAL
+            gravity = Gravity.CENTER_VERTICAL
+            val iv = ImageView(context).apply {
+                setImageResource(iconRes)
+                setColorFilter(tint)
+                val sz = dp(context, 14f)
+                layoutParams = LinearLayout.LayoutParams(sz, sz).apply {
+                    rightMargin = dp(context, 6f)
+                }
+            }
+            addView(iv)
+            addView(label(context, text, 11f, p.textMuted, bold = true, maxLines = 1))
+        }
+    }
+
+    fun iconBadge(
+        context: Context,
+        iconRes: Int,
+        fgColor: Int,
+        bgColor: Int,
+        boxDp: Float = 32f,
+        iconDp: Float = 17f,
+        radiusDp: Float = 10f
+    ): android.widget.FrameLayout {
+        return android.widget.FrameLayout(context).apply {
+            val b = dp(context, boxDp)
+            layoutParams = LinearLayout.LayoutParams(b, b)
+            background = roundedBg(context, bgColor, radiusDp)
+            val iv = ImageView(context).apply {
+                setImageResource(iconRes)
+                setColorFilter(fgColor)
+                val sz = dp(context, iconDp)
+                layoutParams = android.widget.FrameLayout.LayoutParams(sz, sz, Gravity.CENTER)
+            }
+            addView(iv)
+        }
+    }
+
+    fun categoryIconRes(cat: com.smolkat.osrsmoneymaker.core.MethodCategory): Int {
+        return when (cat) {
+            com.smolkat.osrsmoneymaker.core.MethodCategory.COMBAT -> com.smolkat.osrsmoneymaker.R.drawable.ic_cat_combat
+            com.smolkat.osrsmoneymaker.core.MethodCategory.SKILLING -> com.smolkat.osrsmoneymaker.R.drawable.ic_cat_skilling
+            com.smolkat.osrsmoneymaker.core.MethodCategory.PROCESSING -> com.smolkat.osrsmoneymaker.R.drawable.ic_cat_processing
+            com.smolkat.osrsmoneymaker.core.MethodCategory.COLLECTING -> com.smolkat.osrsmoneymaker.R.drawable.ic_cat_collecting
+            com.smolkat.osrsmoneymaker.core.MethodCategory.RECURRING -> com.smolkat.osrsmoneymaker.R.drawable.ic_recurring
+            else -> com.smolkat.osrsmoneymaker.R.drawable.ic_cat_misc
+        }
+    }
+
+    fun categoryColor(cat: com.smolkat.osrsmoneymaker.core.MethodCategory, p: Palette): Int {
+        return when (cat) {
+            com.smolkat.osrsmoneymaker.core.MethodCategory.COMBAT -> p.loss
+            com.smolkat.osrsmoneymaker.core.MethodCategory.SKILLING -> p.profit
+            com.smolkat.osrsmoneymaker.core.MethodCategory.PROCESSING -> p.warning
+            com.smolkat.osrsmoneymaker.core.MethodCategory.COLLECTING -> p.f2p
+            com.smolkat.osrsmoneymaker.core.MethodCategory.RECURRING -> p.p2p
+            else -> p.accent
         }
     }
 }

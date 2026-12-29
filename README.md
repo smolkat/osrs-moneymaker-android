@@ -1,38 +1,50 @@
 # OSRS MoneyMaker (Android)
 
-A fast, lightweight, dependency-free native Kotlin Android app mirroring the entire [Old School RuneScape Wiki Money Making Guide](https://oldschool.runescape.wiki/w/Money_making_guide) (659 guides & subpages) with **live dynamic profit calculations**, **exact 2% GE tax**, **OSRS Hiscores import**, and **intelligent character-level & effort filtering**.
+A fast, lightweight, dependency-free native Kotlin Android app combining the entire [Old School RuneScape Wiki Money Making Guide](https://oldschool.runescape.wiki/w/Money_making_guide) (659 guides & subpages) with the full **OSRS Bonder** sustainable bond-upkeep planner, live Bond market chart, passive GE flips scanner, and quiet-hours-safe reminders.
 
 ## Features
 
-- **All 659 Scraped Wiki Guides (Offline-Ready)**: Hourly, recurring, F2P/P2P, risky, untradeable, and archived guides bundled directly in `app/src/main/assets/mmg_data.json` (compressed inside the APK to keep the full release APK ~400 KB), with 94%+ of tradeable item flows mapped directly to live GE item IDs.
-- **100% Dynamic Live Profits**: Pulls real-time prices from `prices.runescape.wiki/api/v1/osrs/latest` and `/1h`. Switch instantly between:
-  - **Instant** (buy at high, sell at low — realistic right now)
-  - **Midpoint** (average of instant high/low)
-  - **1h Avg** (1-hour volume-weighted average)
-  - **Optimistic** (buy at low, sell at high)
-- **Exact Grand Exchange Tax**: Deducts 2% (rounded down, capped at 5,000,000 gp per item on items ≥ 50 gp), honoring Coins and the Wiki's exact `Items exempt from Grand Exchange tax` list (toggleable).
-- **Intelligent Filtering & Smart Match Sorting**:
-  - **Character Level Filter**: `Unlocked`, `Almost (+5)` (shows exact level gaps like `+3 SLY`), or `All Levels`, plus optional strict *Require recommended levels*.
-  - **Effort Level**: Multi-select `Low / AFK`, `Moderate`, and `High`, plus a preferred comfort effort slider powering **Smart Match** scoring.
-  - **Rich Filters & Sorting**: Search by title/boss/item/quest/location, F2P-only, Favorites, Category chips, Max Startup GP/hr cap, Hide Obsolete / Risky / Untradeable, and sort by Smart Match, Profit/hr, Eff. Profit/hr, Best Low-Effort, ROI %, XP/hr, Low Startup GP, Closest Unlock, or A–Z.
-- **One-Tap OSRS Hiscores Lookup**: Enter your RSN to import all 24 skill levels (including Sailing) from the official Jagex Hiscores JSON endpoint, or adjust levels manually with presets (`Fresh`, `Mid 50s`, `Late 75s`, `Max 99s`).
-- **Custom KPH / Rate Adjuster**: Every hourly guide lets you tweak your personal kills/actions per hour (`-10%`, `+10%`, or exact value) and recalculates inputs, outputs, GE tax, XP/hr, ROI, and net GP/hr live.
-- **Recurring Runs Tracker**: Live-ticking cooldown tracker for birdhouses, herb runs, battlestaves, brewing, and dailies with profit/run, active time, and effective gp/hr.
-- **Dynamic Runtime Theming**: System, Dark, AMOLED, and Light modes with Gold, Emerald, Sapphire, and Crimson accents — zero runtime third-party libraries.
+### 1. Explore — 659 OSRS Wiki Money Makers
+- **Offline-Ready Dataset**: All 659 hourly, recurring, F2P/P2P, risky, untradeable, and archived guides bundled directly in `app/src/main/assets/mmg_data.json`.
+- **Dynamic Live Profits**: Real-time prices from `prices.runescape.wiki` (`/latest`, `/1h`, `/6h`, `/24h`). Switch instantly between **Instant**, **Midpoint**, **1h Avg**, and **Optimistic** modes.
+- **Exact Grand Exchange Tax & Fixed-Overhead Math**: Deducts 2% (floored, capped at 5M gp, ≥ 50 gp) honoring Coins (`995`), Old School Bonds (`13190`), and the verified **150-item Wiki tax-exempt list**. Fixed hourly costs (e.g. Blast Furnace 72k/hr coffer fee & stamina pots) stay constant when you adjust personal KPH/bars per hour.
+- **Bond Micro-Session Launcher**: Every hourly guide shows `GP/min`, `15m`, and `30m` profit estimates with one-tap **Start 15m Timer** and **Log 15m** buttons straight to your Bond Vault.
+- **Lightweight Category Icons & Smart Sorting**: Vector icons for Combat, Skilling, Processing, Collecting, Recurring, and Misc guides; Smart Match sorting, Almost (+5) unlock hints, F2P/Favs/Risky/Obsolete filters, and custom KPH adjuster.
+
+### 2. Bonder — Sustainable Daily Bond Planner
+- **Bond Runway Ring**: Custom `Canvas` ring tracking `vaultGp / live bond price`, runway days, membership days left, `+ Log GP`, `Set Vault`, and `Redeem Bond (+14d)`.
+- **Shortest Path Today**: Adjusts your daily bond target across *active days only* (accounting for rest days/week and passive flip GP/day) and picks the fastest mix of ready recurring runs + optional healthy 15m micro-sessions from the 659-guide pool.
+- **Live Active Session Timer**: Ticking `MM:SS` countdown with progress bar and 20-20-20 break/hydration wellness tips.
+- **Balanced Streak & Undoable Ledger**: Track balanced days, breaks taken, and recent entries (tap any ledger row to undo and reverse its vault GP).
+
+### 3. Recurring — Smart Tiers & Live Cooldowns
+- **Auto-Picked Best Tiers**: Live **Herb Profit Rank** table across 10 herbs (scaled by your patch count), **Best Bird House Tier** (exact Wiki nest drop proportions), **Zaff's Battlestaves** (scaled by Varrock Diary), **NMZ Herb Boxes**, **Kingdom of Miscellania**, **Jute/Yanillian Hops**, **Cactus Spines**, **Thirus Dynamite**, **Brewing**, and **F2P First-Bond Launchpad**.
+- **Deduplicated Wiki Recurring Guides**: All additional non-duplicate recurring guides from `mmg_data.json` with live cooldown bars and quiet-hours-safe completion reminders.
+- **Closest Bond Upgrades**: Shows skill levels closest to unlocking higher GP/run routines.
+
+### 4. Market — Live Bond Advisor & Passive Flips
+- **Old School Bond (`13190`, 0% Tax) Chart**: Custom `Canvas` 6h price history with fair-value band (30th–70th percentile), red MAD anomaly dots, RSI-14, Modified Z-Score, OLS trend slope %, timing verdict, and live **Bond Buy Alert** (banner + quiet-hours-safe notification).
+- **Passive Bond Flips Scanner**: 40 high-liquidity staples with F2P/category filter chips, search, capital selector (`1M / 5M / 10M / 25M / Custom`), `Safe Only` toggle, spike/dump/sell-flow safety scoring, exact 2% GE tax, `Log Flip`, and live **4h Buy Limit** timers.
+
+### 5. Profile & Setup
+- **OSRS Hiscores Import**: One-tap lookup for all 24 skills (including Sailing), presets (`Fresh`, `Mid 50s`, `Late 75s`, `Max 99s`), interactive skill sliders, membership toggle, and comfort effort.
+- **Bond Guardrails & Quiet Hours**: Daily active play cap (`10m–60m`), rest days/week (`0–3`), 24h Wake/Sleep pickers, optional Work/Study Focus Block, Herb Patches (`4–10`), Varrock Diary (`None–Elite`), Miscellania & NMZ toggles.
+- **Dynamic Runtime Theming**: System, Dark, AMOLED, and Light themes with Gold, Emerald, Sapphire, and Crimson accents.
 
 ## Architecture
 
-Pure Kotlin + Android SDK (`minSdk 26`, `targetSdk 35`, `android.useAndroidX=false`):
+Pure Kotlin + Android SDK (`minSdk 26`, `targetSdk 35`, `android.useAndroidX=false`, zero runtime third-party dependencies):
 
 ```text
 app/src/main/
-├── assets/mmg_data.json          # 659 normalized OSRS Wiki MMG guides (ZIP-deflated in APK)
+├── assets/mmg_data.json          # 659 normalized OSRS Wiki MMG guides
 ├── java/com/smolkat/osrsmoneymaker/
-│   ├── core/                     # Pure Kotlin models, GE tax, profit engine, smart filter & formatter
-│   ├── data/                     # Gzip asset repo, live GE price client, Hiscores client, store & controller
-│   ├── ui/                       # Dynamic theme, custom Canvas bars/emblems, filter & detail dialogs
-│   └── MainActivity.kt           # 4-tab shell (Explore, Character, Recurring, Settings)
-└── res/                          # Vector-only drawables & adaptive launcher icon
+│   ├── core/                     # Pure Kotlin math, tax-exempt catalog, ProfitCalculator, BondPlanner, MarketAnalyzer
+│   ├── data/                     # Asset repo, /latest+/1h+/6h+/24h+timeseries client, Hiscores, store & controller
+│   ├── receiver/                 # RoutineReminderReceiver (quiet-hours-safe alerts)
+│   ├── ui/                       # Theme, Canvas rings/bars/charts, Bonder/Recurring/Market tabs, dialogs
+│   └── MainActivity.kt           # 5-tab shell (Explore, Bonder, Recurring, Market, Profile)
+└── res/                          # Lightweight vector drawables & adaptive launcher icon
 ```
 
 ## Build & Download APK
@@ -40,21 +52,15 @@ app/src/main/
 Built automatically via GitHub Actions (`.github/workflows/build.yml`):
 
 ```bash
-# Run unit tests & build locally (requires Android SDK + JDK 17)
 ./gradlew testDebugUnitTest assembleDebug assembleRelease
-
-# Or download the latest CI release APK with GitHub CLI
 gh run download <RUN_ID> -R smolkat/osrs-moneymaker-android -n OSRSMoneyMaker-release-apk
 ```
 
-Tagging a version (e.g., `git tag v1.0.0 && git push --tags`) triggers `.github/workflows/release.yml` to publish a GitHub Release with signed/debug-fallback APKs and SHA-256 checksums.
-
-### Persistent Release Signing Secrets
-
-Configure `RELEASE_KEYSTORE_BASE64`, `RELEASE_KEYSTORE_PASSWORD`, `RELEASE_KEY_ALIAS`, and `RELEASE_KEY_PASSWORD` in repository secrets so every CI build uses the same signing certificate (required for in-place Android updates without package-conflict errors).
+Tagging a version (e.g., `git tag v2.0.0 && git push --tags`) triggers `.github/workflows/release.yml` to publish a GitHub Release with signed APKs and SHA-256 checksums.
 
 ## Attribution
 
 - Guide metadata and baseline rates sourced from the [Old School RuneScape Wiki](https://oldschool.runescape.wiki/w/Money_making_guide) (CC BY-NC-SA 3.0).
-- Live Grand Exchange prices provided by the [OSRS Wiki Real-time Prices API](https://prices.runescape.wiki/).
+- Live Grand Exchange prices and Bond history provided by the [OSRS Wiki Real-time Prices API](https://prices.runescape.wiki/).
 - Character stats fetched from the official Old School RuneScape Hiscores API.
+- Bond upkeep planner, market analyzer, and quiet-hours reminder engine merged from [osrs-bonder](https://github.com/smolkat/osrs-bonder).

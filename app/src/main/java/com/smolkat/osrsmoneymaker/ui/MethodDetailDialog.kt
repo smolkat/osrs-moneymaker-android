@@ -41,12 +41,19 @@ object MethodDetailDialog {
             background = UiTheme.roundedBg(context, palette.bg, 20f, palette.stroke, 1f)
         }
 
-        val listener: () -> Unit = {}
+        var lastPricesTs = controller.pricesUpdatedAt
+        lateinit var render: () -> Unit
+        val listener: () -> Unit = {
+            if (controller.pricesUpdatedAt != lastPricesTs) {
+                lastPricesTs = controller.pricesUpdatedAt
+                render()
+            }
+        }
 
-        fun render() {
+        render = {
             val c = controller.computedById(methodId) ?: run {
                 dialog.dismiss()
-                return
+                return@render
             }
             val m = c.method
             val isFav = controller.favorites.contains(m.id)
@@ -65,10 +72,32 @@ object MethodDetailDialog {
                 )
             }
             val titleCol = LinearLayout(context).apply { orientation = LinearLayout.VERTICAL }
-            titleCol.addView(UiTheme.label(context, m.title, 17f, palette.textPrimary, bold = true, maxLines = 2))
+            val titleRow = LinearLayout(context).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+            }
+            val catColor = UiTheme.categoryColor(m.category, palette)
+            titleRow.addView(
+                UiTheme.iconBadge(
+                    context,
+                    UiTheme.categoryIconRes(m.category),
+                    catColor,
+                    UiTheme.withAlpha(catColor, 0x22),
+                    boxDp = 30f,
+                    iconDp = 16f,
+                    radiusDp = 9f
+                )
+            )
+            titleRow.addView(UiTheme.hSpace(context, 9f))
+            titleRow.addView(
+                UiTheme.label(context, m.title, 16.5f, palette.textPrimary, bold = true, maxLines = 2),
+                LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+            )
+            titleCol.addView(titleRow)
             val subTags = buildList {
                 add(m.category.label)
                 add(if (m.members) "Members" else "F2P")
+                if (m.inputs.isEmpty() && m.outputs.isEmpty()) add("Wiki Est.")
                 if (m.risky) add("Risky")
                 if (m.obsolete) add("Obsolete")
             }.joinToString(" • ")
@@ -115,8 +144,11 @@ object MethodDetailDialog {
             // Hero Profit Card
             body.addView(buildHeroCard(context, palette, c, controller.settings.priceMode.label))
 
-            // Interactive KPH adjuster (hourly guides)
+            // Interactive KPH adjuster (hourly guides) + Bond micro-session launcher
             if (m.kind != GuideKind.RECURRING) {
+                body.addView(buildBondMicroSessionCard(context, controller, palette, c) {
+                    dialog.dismiss()
+                })
                 body.addView(buildKphAdjuster(context, controller, palette, c) { render() })
             } else {
                 body.addView(buildRecurringActions(context, controller, palette, c) { render() })
@@ -135,7 +167,8 @@ object MethodDetailDialog {
                         Formatters.formatGp(c.inputCostPerHour, suffix = " gp"),
                         palette.loss,
                         c.inputLines,
-                        isOutput = false
+                        isOutput = false,
+                        isRecurring = m.kind == GuideKind.RECURRING
                     )
                 )
             }
@@ -150,7 +183,8 @@ object MethodDetailDialog {
                         Formatters.formatGp(c.grossOutputPerHour, suffix = " gp"),
                         palette.profit,
                         c.outputLines,
-                        isOutput = true
+                        isOutput = true,
+                        isRecurring = m.kind == GuideKind.RECURRING
                     )
                 )
             }
@@ -190,6 +224,7 @@ object MethodDetailDialog {
         }
 
         render()
+        controller.addListener(listener)
         val dm = context.resources.displayMetrics
         dialog.setContentView(
             root,
@@ -197,6 +232,58 @@ object MethodDetailDialog {
         )
         dialog.setOnDismissListener { controller.removeListener(listener) }
         dialog.show()
+    }
+
+    private fun buildBondMicroSessionCard(
+        context: Context,
+        controller: AppController,
+        palette: Palette,
+        c: ComputedMethod,
+        onStartedTimer: () -> Unit
+    ): LinearLayout {
+        val m = c.method
+        val box = card(context, palette)
+        box.addView(UiTheme.sectionHeader(context, palette, R.drawable.ic_tab_bonder, "BOND MICRO-SESSION"))
+        val p15 = (c.netProfitPerHour / 4.0).toLong()
+        val p30 = (c.netProfitPerHour / 2.0).toLong()
+        val pMin = (c.netProfitPerHour / 60.0).toLong()
+        box.addView(
+            UiTheme.label(
+                context,
+                "${Formatters.formatGp(pMin)}/min  •  15m: ${Formatters.formatGp(p15, showPlus = p15 > 0)}  •  30m: ${Formatters.formatGp(p30, showPlus = p30 > 0)}",
+                12f,
+                palette.textSecondary,
+                tabular = true
+            ).apply {
+                setPadding(0, UiTheme.dp(context, 6f), 0, UiTheme.dp(context, 9f))
+            }
+        )
+        val row = LinearLayout(context).apply { orientation = LinearLayout.HORIZONTAL }
+        row.addView(
+            UiTheme.iconPillButton(
+                context, palette, R.drawable.ic_play, "Start 15m Timer",
+                palette.accentText, palette.accent, sizeSp = 12f
+            ) {
+                controller.startMmgMicroSession(c, 15.0)
+                Toast.makeText(context, "15m timer started! Check Bonder tab.", Toast.LENGTH_SHORT).show()
+                onStartedTimer()
+            },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1.3f).apply {
+                rightMargin = UiTheme.dp(context, 6f)
+            }
+        )
+        row.addView(
+            UiTheme.iconPillButton(
+                context, palette, R.drawable.ic_check, "Log 15m",
+                palette.textPrimary, palette.surfaceAlt, palette.stroke, sizeSp = 12f
+            ) {
+                controller.logManualProfit(m.title, p15.coerceAtLeast(0L), 15.0, isPassive = false)
+                Toast.makeText(context, "Logged ${Formatters.formatGp(p15)} to Bond Vault!", Toast.LENGTH_SHORT).show()
+            },
+            LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+        )
+        box.addView(row)
+        return box
     }
 
     private fun card(context: Context, palette: Palette): LinearLayout {
@@ -649,7 +736,8 @@ object MethodDetailDialog {
         totalLabel: String,
         accentColor: Int,
         lines: List<ComputedItemLine>,
-        isOutput: Boolean
+        isOutput: Boolean,
+        isRecurring: Boolean
     ): LinearLayout {
         val box = card(context, palette)
         val hdr = LinearLayout(context).apply {
@@ -692,6 +780,7 @@ object MethodDetailDialog {
                 append(liveDot)
                 append(Formatters.formatGp(line.unitPrice))
                 append(" ea")
+                if (!isRecurring && !line.flow.perKill) append(" • fixed/hr")
                 if (isOutput && line.flow.taxExempt) append(" • tax-free")
                 else if (isOutput && line.totalTaxPerHour > 0L) append(" • -${Formatters.formatGp(line.totalTaxPerHour)} tax")
             }

@@ -1,5 +1,6 @@
 # Keep Android components referenced from AndroidManifest.xml
 -keep public class com.smolkat.osrsmoneymaker.MainActivity { *; }
+-keep public class com.smolkat.osrsmoneymaker.receiver.RoutineReminderReceiver { *; }
 
 # Keep custom views inflated from XML or created dynamically
 -keepclassmembers class * extends android.view.View {

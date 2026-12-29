@@ -13,12 +13,10 @@ object ProfitCalculator {
     /**
      * Exact Old School RuneScape Grand Exchange tax:
      * 2% rounded down, capped at 5,000,000 gp per item, on items sold for >= 50 gp.
-     * Coins and wiki-listed tax-exempt items incur 0 gp tax.
+     * Coins (995), Old School Bonds (13190), and Wiki tax-exempt items incur 0 gp tax.
      */
     fun geTaxPerItem(unitSellPrice: Long, itemId: Int, taxExempt: Boolean): Long {
-        if (taxExempt || itemId == COINS_ITEM_ID || unitSellPrice < GE_TAX_THRESHOLD) return 0L
-        val raw = (unitSellPrice * GE_TAX_RATE).toLong()
-        return min(raw, GE_TAX_CAP)
+        return OsrsMath.geTaxPerUnit(unitSellPrice, itemId, taxExempt)
     }
 
     fun resolveUnitPrice(
@@ -81,7 +79,9 @@ object ProfitCalculator {
             } else if (flow.perKill) {
                 flow.qty * activeKph
             } else {
-                flow.qty * kphScale
+                // Fixed hourly overhead (e.g., Blast Furnace 72k coffer fee, stamina pots)
+                // stays constant per hour regardless of personal KPH/bars per hour.
+                flow.qty
             }
             val totalVal = qtyScaled * unitPrice
             rawInputTotal += totalVal
@@ -117,7 +117,8 @@ object ProfitCalculator {
             } else if (flow.perKill) {
                 flow.qty * activeKph
             } else {
-                flow.qty * kphScale
+                // Fixed hourly drop/output stays constant per hour regardless of KPH override.
+                flow.qty
             }
             val grossVal = qtyScaled * unitPrice
             val taxVal = qtyScaled * unitTax
