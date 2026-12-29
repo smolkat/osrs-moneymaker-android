@@ -50,10 +50,10 @@ object MethodDetailDialog {
             }
         }
 
-        render = {
+        render = renderBlock@{
             val c = controller.computedById(methodId) ?: run {
                 dialog.dismiss()
-                return@render
+                return@renderBlock
             }
             val m = c.method
             val isFav = controller.favorites.contains(m.id)
