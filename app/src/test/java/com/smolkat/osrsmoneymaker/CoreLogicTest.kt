@@ -33,8 +33,10 @@ class CoreLogicTest {
         assertEquals(20L, ProfitCalculator.geTaxPerItem(1000L, 560, false))
         // Floor rounding: 99 * 0.02 = 1.98 -> 1
         assertEquals(1L, ProfitCalculator.geTaxPerItem(99L, 560, false))
-        // Cap at 5,000,000 gp
-        assertEquals(5_000_000L, ProfitCalculator.geTaxPerItem(500_000_000L, 20997, false))
+        // Cap at 5,000,000 gp for non-exempt high-value items
+        assertEquals(5_000_000L, ProfitCalculator.geTaxPerItem(500_000_000L, 99999, false))
+        // Verified wiki-exempt items (e.g., Twisted bow 20997, Old School Bond 13190) incur 0 tax
+        assertEquals(0L, ProfitCalculator.geTaxPerItem(1_500_000_000L, 20997, false))
         // Coins and exempt items incur zero tax
         assertEquals(0L, ProfitCalculator.geTaxPerItem(1_000_000L, ProfitCalculator.COINS_ITEM_ID, false))
         assertEquals(0L, ProfitCalculator.geTaxPerItem(1_000_000L, 1985, true))
